@@ -24,6 +24,7 @@ workflows:
           mkdir -p Payload
           cp -R "$APP" Payload/
           zip -r JevJarvis-unsigned.ipa Payload
-          ls -lh JevJarvis-unsigned.ipa
+          zip JevJarvis.zip JevJarvis-unsigned.ipa
+          ls -lh JevJarvis.zip
     artifacts:
-      - JevJarvis-unsigned.ipa
+      - JevJarvis.zip
