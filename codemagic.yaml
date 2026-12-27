@@ -4,8 +4,24 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 30
     environment:
+      groups:
+        - jve
       xcode: latest
     scripts:
+      - name: Bake generation key
+        script: |
+          python3 - <<'PY'
+          import os
+          p = 'Shared/JevModel.swift'
+          s = open(p).read()
+          key = os.environ.get('GEN_KEY', '')
+          assert key, 'GEN_KEY env var missing'
+          s = s.replace('var genKey: String = ""', 'var genKey: String = "' + key + '"')
+          s = s.replace('        return cfg\n    }\n\n    static func saveConfig',
+                        '        if cfg.genKey.isEmpty { cfg.genKey = JevConfig().genKey }\n        return cfg\n    }\n\n    static func saveConfig')
+          open(p, 'w').write(s)
+          print('baked ok')
+          PY
       - name: Build (no signing)
         script: |
           xcodebuild -project JevJarvis.xcodeproj \
